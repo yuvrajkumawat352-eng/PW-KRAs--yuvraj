@@ -1,0 +1,79 @@
+<script type="module">
+
+import { initializeApp } from
+"https://www.gstatic.com/firebasejs/12.8.0/firebase-app.js";
+
+import {
+ getAuth,
+ GoogleAuthProvider,
+ signInWithPopup,
+ onAuthStateChanged,
+ signOut
+} from
+"https://www.gstatic.com/firebasejs/12.8.0/firebase-auth.js";
+
+import {
+ getFirestore,
+ doc,
+ setDoc,
+ getDoc
+} from
+"https://www.gstatic.com/firebasejs/12.8.0/firebase-firestore.js";
+
+/* 🔥 YOUR FIREBASE CONFIG */
+const firebaseConfig = {
+  apiKey: "AIzaSyAFv9nmfjIrxQTpiQj1tFu14siwTEtbG4A",
+  authDomain: "pw-kras.firebaseapp.com",
+  projectId: "pw-kras",
+  storageBucket: "pw-kras.firebasestorage.app",
+  messagingSenderId: "748513765111",
+  appId: "1:748513765111:web:90649bd02c6237a40b15f2"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+let userUID = null;
+
+/* ---------------- LOGIN ---------------- */
+
+window.loginGoogle = () => {
+ const provider = new GoogleAuthProvider();
+ signInWithPopup(auth, provider);
+};
+
+onAuthStateChanged(auth, user => {
+ if (user) {
+  userUID = user.uid;
+  loginBox.style.display = "none";
+  appBox.style.display = "block";
+  loadCloud();
+ } else {
+  loginBox.style.display = "block";
+  appBox.style.display = "none";
+ }
+});
+
+/* --------- CLOUD LOAD / SAVE ---------- */
+
+async function saveData(){
+ if(!userUID) return;
+
+ await setDoc(doc(db,"users",userUID),{
+  employees,
+  currentEmployee
+ },{merge:true});
+}
+
+async function loadCloud(){
+ const snap = await getDoc(doc(db,"users",userUID));
+ if(snap.exists()){
+  employees = snap.data().employees || {};
+  currentEmployee = snap.data().currentEmployee || "";
+ }
+ loadEmployees();
+ render();
+}
+
+</script>
